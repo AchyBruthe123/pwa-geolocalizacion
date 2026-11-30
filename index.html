@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GeoPWA · Ubicación con consentimiento</title>
+  <meta name="description" content="PWA modular de geolocalización con pre-permiso, plan B manual y diagnóstico de precisión. 100% JavaScript Vanilla.">
+  <meta name="theme-color" content="#0d9488" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070f1c" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GeoPWA">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="page header__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"></path>
+            <circle cx="12" cy="10" r="2.6"></circle>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong>GeoPWA</strong>
+          <small>Ubicación con consentimiento</small>
+        </span>
+      </div>
+
+      <div class="header__actions">
+        <span id="estadoRed" class="pill pill--online">
+          <span class="pill__dot" aria-hidden="true"></span>
+          <span id="textoRed">En línea</span>
+        </span>
+        <button id="btnInstalar" class="btn btn--small btn--outline" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M5 21h14"></path>
+          </svg>
+          Instalar app
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="page">
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> Práctica · Geolocalización modular</p>
+        <h1>Tu ubicación,<br><span class="grad">solo con tu permiso.</span></h1>
+        <p class="hero__lead">Primero te explicamos para qué la usamos. Después decides. Si algo falla o tu equipo no tiene GPS, siempre puedes elegir tu zona manualmente.</p>
+        <ul class="hero__chips">
+          <li>Pre-permiso UX</li>
+          <li>Plan B sin GPS</li>
+          <li>Diagnóstico de precisión</li>
+        </ul>
+      </div>
+
+      <div class="hero__art" aria-hidden="true">
+        <div class="radar radar--hero">
+          <span class="radar__ring radar__ring--1"></span>
+          <span class="radar__ring radar__ring--2"></span>
+          <span class="radar__ring radar__ring--3"></span>
+          <span class="radar__sweep"></span>
+          <span class="radar__pulse"></span>
+          <span class="radar__pin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"></path>
+              <circle cx="12" cy="10" r="2.6"></circle>
+            </svg>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card card--consent" id="tarjetaConsentimiento" aria-labelledby="tituloConsentimiento">
+        <div class="card__head">
+          <span class="icon-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6l7-3Z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="card__kicker">Paso 1</p>
+            <h2 id="tituloConsentimiento">Antes de pedirte permiso</h2>
+          </div>
+          <span id="tagConsentimiento" class="tag tag--info">Pre-permiso</span>
+        </div>
+
+        <p class="card__text">Vamos a consultar la ubicación de tu dispositivo <strong>solo cuando pulses el botón</strong>. El cálculo ocurre en tu navegador y no se envía a ningún servidor.</p>
+
+        <ul class="benefits">
+          <li>
+            <span class="check" aria-hidden="true">✓</span>
+            <div>
+              <strong>Para qué la usamos</strong>
+              <p>Mostrar tus coordenadas y el margen de error en metros.</p>
+            </div>
+          </li>
+          <li>
+            <span class="check" aria-hidden="true">✓</span>
+            <div>
+              <strong>Qué compartimos</strong>
+              <p>Nada. Los datos se quedan en esta pestaña y no viajan a un backend.</p>
+            </div>
+          </li>
+          <li>
+            <span class="check" aria-hidden="true">✓</span>
+            <div>
+              <strong>Puedes cambiar de idea</strong>
+              <p>Si niegas el permiso o hay un TIMEOUT, activamos el selector manual de zona.</p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="actions">
+          <button id="btnPermitir" class="btn btn--primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="7"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+            </svg>
+            <span id="btnPermitirTexto">Usar mi ubicación</span>
+          </button>
+          <button id="btnManual" class="btn btn--ghost" type="button">Elegir zona manualmente</button>
+        </div>
+
+        <p class="platform-hint" id="pistaPlataforma">Detectando las capacidades de tu dispositivo…</p>
+      </section>
+
+      <section class="card card--result" id="tarjetaResultado" aria-labelledby="tituloResultado">
+        <div class="card__head">
+          <span class="icon-badge icon-badge--sky" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"></path>
+              <circle cx="12" cy="10" r="2.6"></circle>
+            </svg>
+          </span>
+          <div>
+            <p class="card__kicker">Paso 2</p>
+            <h2 id="tituloResultado">Resultado</h2>
+          </div>
+          <span id="badgePrecision" class="tag tag--info" hidden></span>
+        </div>
+
+        <div class="result-empty" id="estadoVacio">
+          <div class="radar radar--idle" aria-hidden="true">
+            <span class="radar__ring radar__ring--1"></span>
+            <span class="radar__ring radar__ring--2"></span>
+            <span class="radar__ring radar__ring--3"></span>
+            <span class="radar__dot"></span>
+          </div>
+          <p><strong>Aún no solicitamos tu ubicación.</strong></p>
+          <p class="muted">Pulsa “Usar mi ubicación” para ver las coordenadas y el margen de error.</p>
+        </div>
+
+        <div class="result-loading" id="estadoCargando" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <p id="textoCargando">Obteniendo ubicación…</p>
+          <p class="muted" id="detalleCargando">El diálogo del sistema puede aparecer ahora. Esto puede tardar unos segundos según la señal.</p>
+        </div>
+
+        <div class="result-data" id="estadoResultado" hidden>
+          <div class="accuracy" id="bloquePrecision">
+            <div class="accuracy__value">
+              <span class="accuracy__pm" aria-hidden="true">±</span><span id="valorPrecision">--</span><span class="accuracy__unit">m</span>
+            </div>
+            <p class="accuracy__label">Margen de error reportado</p>
+            <div class="meter" aria-hidden="true">
+              <span id="meterFill" class="meter__fill meter__fill--desconocida"></span>
+              <span class="meter__mark" style="left: 10%"></span>
+              <span class="meter__mark" style="left: 50%"></span>
+            </div>
+            <div class="meter__scale" aria-hidden="true">
+              <span>0 m</span>
+              <span>30</span>
+              <span>150</span>
+              <span>300+</span>
+            </div>
+            <p class="accuracy__detail" id="detallePrecision"></p>
+          </div>
+
+          <div class="manual-summary" id="bloqueManual" hidden>
+            <span class="manual-summary__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z"></path>
+                <path d="M9 3v15M15 6v15"></path>
+              </svg>
+            </span>
+            <div>
+              <strong id="manualZonaNombre">Zona de referencia</strong>
+              <p>Elegiste esta zona manualmente. No es una medición GPS: úsala solo como referencia aproximada.</p>
+            </div>
+          </div>
+
+          <dl class="coords">
+            <div>
+              <dt>Latitud</dt>
+              <dd id="valorLat">--</dd>
+            </div>
+            <div>
+              <dt>Longitud</dt>
+              <dd id="valorLon">--</dd>
+            </div>
+            <div>
+              <dt>Origen</dt>
+              <dd id="valorOrigen">--</dd>
+            </div>
+            <div>
+              <dt>Actualizado</dt>
+              <dd id="valorHora">--</dd>
+            </div>
+          </dl>
+
+          <div class="result-actions">
+            <a id="enlaceMapa" class="btn btn--outline" href="#" target="_blank" rel="noopener noreferrer">Abrir en el mapa</a>
+            <button id="btnReintentar" class="btn btn--ghost" type="button">Volver a intentar</button>
+          </div>
+        </div>
+
+        <div class="alert" id="estadoError" role="alert" hidden>
+          <strong>No pudimos obtener tu ubicación</strong>
+          <p id="textoError"></p>
+          <p class="alert__hint" id="pistaError"></p>
+          <button id="btnErrorManual" class="btn btn--small btn--primary" type="button">Elegir zona manualmente</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card card--manual" id="tarjetaManual" aria-labelledby="tituloManual" hidden>
+      <div class="card__head">
+        <span class="icon-badge icon-badge--amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z"></path>
+            <path d="M9 3v15M15 6v15"></path>
+          </svg>
+        </span>
+        <div>
+          <p class="card__kicker">Plan B</p>
+          <h2 id="tituloManual">Elige tu zona manualmente</h2>
+        </div>
+        <span class="tag tag--warn">Sin GPS</span>
+      </div>
+
+      <p class="card__text">Si niegas el permiso o el navegador no logra fijar tu posición, selecciona la zona más cercana. Usaremos su centro como referencia aproximada.</p>
+
+      <div class="manual-form">
+        <div class="field">
+          <label for="selectZona">Zona aproximada</label>
+          <select id="selectZona">
+            <option value="">Selecciona una zona…</option>
+          </select>
+        </div>
+        <button id="btnUsarZona" class="btn btn--primary" type="button">Usar esta zona</button>
+      </div>
+
+      <p class="manual-note">La ubicación manual no tiene precisión GPS: se muestra como referencia, no como coordenada exacta.</p>
+    </section>
+
+    <section class="card card--diag" aria-labelledby="tituloDiag">
+      <div class="card__head">
+        <span class="icon-badge icon-badge--slate" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h4l2-6 4 12 2-6h6"></path>
+          </svg>
+        </span>
+        <div>
+          <p class="card__kicker">Transparencia</p>
+          <h2 id="tituloDiag">Diagnóstico del dispositivo</h2>
+        </div>
+      </div>
+
+      <div class="diag-grid">
+        <div class="diag">
+          <span>Soporte de geolocalización</span>
+          <strong id="diagApi" class="diag__value">—</strong>
+        </div>
+        <div class="diag">
+          <span>Contexto seguro (HTTPS)</span>
+          <strong id="diagSeguro" class="diag__value">—</strong>
+        </div>
+        <div class="diag">
+          <span>Estado del permiso</span>
+          <strong id="diagPermiso" class="diag__value">—</strong>
+        </div>
+        <div class="diag">
+          <span>Plataforma detectada</span>
+          <strong id="diagPlataforma" class="diag__value">—</strong>
+        </div>
+        <div class="diag diag--wide">
+          <span>Estrategia de lectura</span>
+          <strong id="diagEstrategia" class="diag__value">—</strong>
+        </div>
+      </div>
+
+      <p class="diag-note" id="diagNota"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer page">
+    <p>Práctica · PWA de geolocalización modular</p>
+    <p>100% JavaScript Vanilla · Promesas, sin async/await · Datos locales</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastTexto"></span>
+    <button id="toastAccion" class="toast__btn" type="button" hidden></button>
+  </div>
+
+  <noscript>
+    <div class="noscript">Esta práctica necesita JavaScript para consultar la ubicación y mostrar el plan B manual.</div>
+  </noscript>
+
+  <script src="./geo-helper.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
